@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Etch-a-Sketch</title>
+
+    <style>
+      /* ===============================
+       PAGE LOOK & LAYOUT
+       =============================== */
+
+      body {
+        display: flex; /* Put items in a row/column */
+        flex-direction: column; /* Stack items vertically */
+        align-items: center; /* Center everything */
+        gap: 10px; /* Space between items */
+        font-family: Arial, sans-serif;
+      }
+
+      /* This is the big drawing board */
+      #container {
+        width: 960px;
+        height: 960px;
+        display: flex; /* Turn on Flexbox */
+        flex-wrap: wrap; /* Allow squares to go to next row */
+        border: 1px solid black;
+      }
+
+      /* Each small square */
+      .square {
+        box-sizing: border-box; /* Keep size exact */
+        background-color: white; /* Start as white */
+      }
+
+      button {
+        padding: 8px 16px;
+        font-size: 16px;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- Button to create a new grid -->
+    <button id="resetBtn">New Grid</button>
+
+    <!-- This is where all squares will live -->
+    <div id="container"></div>
+
+    <script>
+      /* ===============================
+       1. GET IMPORTANT HTML ELEMENTS
+       =============================== */
+
+      const container = document.getElementById("container");
+      const resetBtn = document.getElementById("resetBtn");
+
+      /* ===============================
+       2. CREATE FIRST GRID (16x16)
+       =============================== */
+
+      createGrid(16);
+
+      /* ===============================
+       3. BUTTON CLICK LOGIC
+       =============================== */
+
+      resetBtn.addEventListener("click", () => {
+        let size = prompt("Enter grid size (max 100):");
+        size = Number(size);
+
+        /* Stop bad or big inputs */
+        if (!size || size > 100) {
+          alert("Please enter a number between 1 and 100");
+          return;
+        }
+
+        clearGrid(); // Remove old grid
+        createGrid(size); // Create new grid
+      });
+
+      /* ===============================
+       4. CREATE GRID FUNCTION
+       =============================== */
+
+      function createGrid(size) {
+        /* Each square size so total grid stays 960px */
+        const squareSize = 960 / size;
+
+        /* Create size × size squares */
+        for (let i = 0; i < size * size; i++) {
+          const square = document.createElement("div");
+          square.classList.add("square");
+
+          /* Set square size */
+          square.style.width = `${squareSize}px`;
+          square.style.height = `${squareSize}px`;
+
+          /* Store hover count (starts at 0) */
+          square.dataset.hoverCount = 0;
+
+          /* When mouse enters square */
+          square.addEventListener("mouseenter", () => darkenSquare(square));
+
+          container.appendChild(square);
+        }
+      }
+
+      /* ===============================
+       5. DARKEN SQUARE FUNCTION
+       =============================== */
+
+      function darkenSquare(square) {
+        let count = Number(square.dataset.hoverCount);
+
+        /* If already fully dark, stop */
+        if (count >= 10) return;
+
+        /* First hover → give random color */
+        if (count === 0) {
+          square.style.backgroundColor = randomRGB();
+        }
+
+        /* Increase hover count */
+        count++;
+        square.dataset.hoverCount = count;
+
+        /* Darken by 10% each hover */
+        square.style.opacity = 0 + count * 0.1;
+
+        /* After 10 hovers → force black */
+        if (count === 10) {
+          square.style.backgroundColor = "black";
+          square.style.opacity = "1";
+        }
+      }
+
+      /* ===============================
+       6. RANDOM COLOR FUNCTION
+       =============================== */
+
+      function randomRGB() {
+        const r = Math.floor(Math.random() * 256);
+        const g = Math.floor(Math.random() * 256);
+        const b = Math.floor(Math.random() * 256);
+        return `rgb(${r}, ${g}, ${b})`;
+      }
+
+      /* ===============================
+       7. CLEAR GRID FUNCTION
+       =============================== */
+
+      function clearGrid() {
+        container.innerHTML = "";
+      }
+    </script>
+  </body>
+</html>
